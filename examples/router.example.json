@@ -1,0 +1,25 @@
+{
+  "backends": [
+    {
+      "name": "NPU1",
+      "base_url": "http://npu1.example.invalid:8000"
+    },
+    {
+      "name": "NPU2",
+      "base_url": "http://npu2.example.invalid:8000"
+    }
+  ],
+  "model_id": "Qwen3-4B",
+  "algorithm": "rr",
+  "metrics_poll_seconds": 0.2,
+  "metrics_max_age_seconds": 1.5,
+  "metrics_timeout_seconds": 3,
+  "backend_read_timeout_seconds": 900,
+  "slm_window_size": 20,
+  "slm_activation_threshold_seconds": 15,
+  "slm_deactivation_threshold_seconds": 10,
+  "fj_window_size": 50,
+  "fj_min_samples": 15,
+  "fj_default_threshold_seconds": 0,
+  "fj_window_reset_on_mode_change": true
+}
