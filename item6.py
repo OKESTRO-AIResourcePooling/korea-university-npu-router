@@ -1,5 +1,5 @@
 """Item 6 step adapter. No saved-run input is accepted for a verdict."""
-import argparse, asyncio, collections, contextlib, csv, hashlib, json, math, msvcrt
+import argparse, asyncio, collections, contextlib, csv, msvcrt
 import os, re, signal, socket, subprocess, sys, time, uuid
 from pathlib import Path
 from datetime import datetime, timezone
@@ -135,14 +135,12 @@ async def measure(method):
             need(not stop.exists(),'operator_stop')
             private=out/f'private_{method}'
             private.mkdir()
-            environment=dict(os.environ,HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',PYTHONUNBUFFERED='1',
-                             ORCHESTRO_LIVE_DISPATCH=str(private/'dispatch_live.jsonl'))
+            environment=dict(os.environ,HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',PYTHONUNBUFFERED='1')
             dest=out/'private_router'
             # perform() reads only this directory. Keep each policy's original
             # routing proof before preparing the next router.
             if dest.exists(): dest.rename(out/'private_router_rr')
             private.rename(dest)
-            environment['ORCHESTRO_LIVE_DISPATCH']=str(dest/'dispatch_live.jsonl')
             with (dest/'router_console.log').open('w',encoding='utf-8') as log:
                 router=subprocess.Popen([sys.executable,str(original.FROZEN/'router_live.py'),
                     '--config',str(original.ROUTER_CONFIG),
@@ -153,13 +151,13 @@ async def measure(method):
                 startup=read(dest/'router_startup.json')
                 devices=startup['predictor_device']
                 need(isinstance(devices,dict) and set(devices)==set(models) and set(devices.values())=={'cuda'},'predictor_not_loaded_on_cuda')
-                art=startup.get('device_model_artifacts') or startup.get('model_artifacts') or {}
+                art=startup.get('device_model_artifacts') or {}
                 art_hashes={n:art.get(n,{}).get('directory_sha256') for n in models}
                 if method=='bystander':
                     need(read(out/'rr_proof.json')['predictor_hashes']==art_hashes,'predictor_changed_between_policies')
                 if method=='bystander': emit('RR_PRECEDING_COMPLETED='+str(read(prior)['successful']))
                 emit('POLICY_START='+method)
-                summary,rows,telemetry=await original.perform(client,cfg,trace,method,out,anchor,router,stop)
+                summary,rows,_=await original.perform(client,cfg,trace,method,out,anchor,router,stop)
                 need(not summary['fatal'] and not stop.exists(),'phase_failed_or_stopped')
                 need(summary['successful']==240 and summary['sent']==240 and summary['failed']==summary['not_sent']==0,'not_all_requests_completed')
                 need(summary['router_logged']==240 and sum(summary['routes'].values())==240,'routing_evidence_incomplete')
@@ -207,9 +205,8 @@ def compared():
     emit('IDENTICAL_WORKLOAD_AND_NPU_CONFIG=OK')
     return session,out,data
 
-def compare(final=False):
+def report():
     session,out,(r,b)=compared()
-    if not final: return
     rr=240/r['elapsed_s']
     bs=240/b['elapsed_s']
     rate=(bs-rr)/rr*100
@@ -239,9 +236,16 @@ def compare(final=False):
     emit('VERDICT='+judgment)
     emit('EVIDENCE_SESSION='+session['id'])
 
+async def run_pair():
+    await check()
+    prepare()
+    await measure('rr')
+    await measure('bystander')
+    report()
+
 def cli():
     p=argparse.ArgumentParser()
-    p.add_argument('cmd',choices=('validate','check','prepare','rr','bystander','compare','report'))
+    p.add_argument('cmd',choices=('run','validate','check','prepare','rr','bystander','report'))
     c=p.parse_args().cmd
     clock=time.perf_counter()
     if c != 'validate': emit('ITEM6_OPEN_CLI: not examiner sign-off or a certificate')
@@ -250,10 +254,11 @@ def cli():
             if c=='validate':
                 profile()
                 emit('INPUT_AND_SETTINGS_OK=240')
+            elif c=='run': asyncio.run(run_pair())
             elif c=='check': asyncio.run(check())
             elif c=='prepare': prepare()
             elif c in ('rr','bystander'): asyncio.run(measure(c))
-            else: compare(final=c=='report')
+            else: report()
         emit(f'STEP_DURATION_S={time.perf_counter()-clock:.3f}')
         return 0
     except Exception as e:

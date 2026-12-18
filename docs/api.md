@@ -35,5 +35,5 @@
 
 ## 실행기 계약
 
-`python item6.py <단계>`: `validate` → `check` → `prepare` → `rr` → `bystander` → `compare` → `report`. 로컬 입력 구조 확인만 할 때는 `validate`만 사용한다. 결과 오류 시 종료 코드 2. 성공한 측정의 비교는 동일 세션·백엔드·예측기·해시 결과인지 검증한다. `report`가 내보내는 요청별 파일은 운영 검토용으로, 공개하기 전에 별도로 검토한다.
+`python item6.py run`은 `check` → `prepare` → `rr` → `bystander` → `report` 순으로 실행한다. 단계별 실행은 진단용이며 로컬 입력 구조만 확인할 때는 `validate`를 사용한다. 결과 오류 시 종료 코드 2. 성공한 측정의 비교는 동일 세션·백엔드·예측기·해시 결과인지 검증한다. `report`가 내보내는 요청별 파일은 운영 검토용으로, 공개하기 전에 별도로 검토한다.
 

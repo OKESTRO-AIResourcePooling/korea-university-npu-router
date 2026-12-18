@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+from unittest.mock import AsyncMock, Mock, patch
 import shutil
 import subprocess
 import sys
@@ -119,6 +120,22 @@ class Router(unittest.IsolatedAsyncioTestCase):
 
 @unittest.skipUnless(sys.platform == "win32", "Item 6 CLI uses Windows locking")
 class Protocol(unittest.TestCase):
+    def test_run_orders_steps_and_does_not_report_failed_measurement(self):
+        import item6
+        order = []
+        check = AsyncMock(side_effect=lambda: order.append("check"))
+        prepare = Mock(side_effect=lambda: order.append("prepare"))
+        measure = AsyncMock(side_effect=lambda policy: order.append(policy))
+        report = Mock(side_effect=lambda: order.append("report"))
+        with patch.multiple(item6, check=check, prepare=prepare, measure=measure, report=report):
+            asyncio.run(item6.run_pair())
+            self.assertEqual(order, ["check", "prepare", "rr", "bystander", "report"])
+            report.reset_mock()
+            measure.side_effect = RuntimeError("failed")
+            with self.assertRaisesRegex(RuntimeError, "failed"):
+                asyncio.run(item6.run_pair())
+            report.assert_not_called()
+
     def test_offline_fixture_and_hash_guard(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
@@ -140,7 +157,7 @@ class Protocol(unittest.TestCase):
             validated=cli("item6.py","validate")
             self.assertEqual(validated.returncode,0,validated.stdout+validated.stderr)
             self.assertIn("INPUT_AND_SETTINGS_OK=240",validated.stdout)
-            blocked=cli("item6.py","prepare")
+            blocked=cli("item6.py","run")
             self.assertEqual(blocked.returncode,2)
             self.assertIn("offline_fixture_not_allowed_for_live_test",blocked.stdout)
             with (inputs/"requests.jsonl").open("a",encoding="utf-8") as f:

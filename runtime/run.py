@@ -1,5 +1,5 @@
 """Finite paired test around the original October KT Cloud NPU router."""
-import argparse, asyncio, csv, hashlib, json, math, os, re, subprocess, sys, time, uuid
+import asyncio, csv, hashlib, json, math, os, re, time, uuid
 from collections import Counter
 from pathlib import Path
 

@@ -33,5 +33,5 @@
 - E2E는 시험 클라이언트가 요청 실행을 시작한 시점부터 응답 처리를 완료할 때까지 잰다. P95는 정상 완료 요청 지연을 정렬해 선형 보간한다. 서버 내부 연산 시간이나 현장 노트북에서 발생한 WAN 지연만을 잰 값이 아니다.
 - 위 조건에서 시험 도구의 10% 기준을 충족했다. 조직의 [과제 성능 목표](https://github.com/OKESTRO-AIResourcePooling#성능-목표)나 다른 연차·워크로드·리허설 결과와 동일시하지 않는다. 이 문서의 수치는 단일 실측 비교이며 반복 시험의 통계적 보장을 제공하지 않는다.
 
-[재실행 가이드](installation.md) · [집계 CSV](results/item6-summary.csv) · [검산 도구](results/verify_summary.py)
+[재실행 가이드](installation.md) · [집계 CSV](results/item6-summary.csv)
 

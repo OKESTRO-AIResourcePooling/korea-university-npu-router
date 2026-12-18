@@ -1,6 +1,3 @@
-from pathlib import Path as _LivePath
-import os as _live_os
-_live_output = _live_os.environ.get("ORCHESTRO_LIVE_DISPATCH", "")
 """Local two-NPU experiment router. Importing this module never loads a model.
 
 Candidate filtering, queue selection and the latency gate are adapted from
@@ -557,14 +554,6 @@ def create_app(runtime):
             selected = await runtime.choose(body["messages"], record)
             record["selected_device"] = runtime.names[selected]
             record["dispatch_epoch"] = time.time()
-            try:
-                event = {k: record.get(k) for k in ("request_id", "algorithm", "selected_device", "dispatch_epoch",
-                    "prediction_used", "predictions_seconds", "candidate_names")}
-                if _live_output:
-                    with _LivePath(_live_output).open("a", encoding="utf-8") as stream:
-                        stream.write(json.dumps(event, ensure_ascii=True, allow_nan=False) + "\n")
-            except (OSError, ValueError):
-                pass
             backend = runtime.config["backends"][selected]
             upstream_request = runtime.backend_client.build_request(
                 "POST", backend["base_url"] + "/v1/chat/completions", json=body,

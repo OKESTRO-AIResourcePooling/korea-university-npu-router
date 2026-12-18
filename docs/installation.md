@@ -1,19 +1,16 @@
 # 설치·실행 가이드 | 항목 6
 
-## 1. 오프라인 검증
-
-집계 검산은 Python 표준 라이브러리만 사용한다. 아래 구성 검사는 **NPU에 접속하지 않는다**.
+## 1. 설치와 오프라인 확인
 
 원 시험 환경은 Windows, Python 3.10.18, PyTorch 2.9.1+cu128이었다. 실장비를 실행하려면 NVIDIA 드라이버·CUDA에 맞는 [PyTorch 빌드](https://pytorch.org/get-started/previous-versions/)를 먼저 골라 설치한다. Windows PowerShell에서 저장소 루트 기준:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe docs/results/verify_summary.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-테스트 입력은 임시 폴더에 합성한다. 실험용 프롬프트나 기존 비공개 설정을 읽지 않는다.
+위 테스트는 NPU에 접속하지 않는다. 공개 예시 설정과 임시 합성 입력만 사용하므로, 실제 설정을 넣기 전에 실행한다. 장비가 없으면 이 단계까지만 진행하면 된다.
 
 ## 2. 실장비 실행 준비
 
@@ -30,20 +27,15 @@ python -m venv .venv
 .\.venv\Scripts\python.exe item6.py validate
 ```
 
-## 3. 정책 실행
+## 3. 비교 실행
 
-다음 명령 중 `check`, `rr`, `bystander`는 승인된 NPU에 접속한다. 측정할 시간이 충분하고 다른 사용자의 부하가 없는 환경에서 진행한다.
+아래 명령 하나로 장비 확인, 새 세션 준비, RR → BYSTANDER 측정, 비교 보고서 저장까지 실행한다. 승인된 NPU로 실제 추론 요청을 보내므로, 측정할 시간이 충분하고 다른 사용자의 부하가 없는 환경에서 실행한다.
 
 ```powershell
-.\.venv\Scripts\python.exe item6.py check
-.\.venv\Scripts\python.exe item6.py prepare
-.\.venv\Scripts\python.exe item6.py rr
-.\.venv\Scripts\python.exe item6.py bystander
-.\.venv\Scripts\python.exe item6.py compare
-.\.venv\Scripts\python.exe item6.py report
+.\.venv\Scripts\python.exe item6.py run
 ```
 
-정책 실행 중 Ctrl+C로 중단할 수 있다. 중단·실패한 세션은 실측 비교로 이어가지 않고 `prepare`부터 새로 시작한다. 정상 종료하고 `report`까지 마치면 `local/work/results/<세션 ID>/` 아래에 `comparison.json`, `comparison.csv`, `summary.md`와 정책별 요청·라우팅·상태 집계가 저장된다. 환경변수 `BYSTANDER_NPU_CONFIG`, `BYSTANDER_NPU_INPUTS`, `BYSTANDER_NPU_WORKDIR`로 경로를 별도 지정할 수 있다.
+정책 실행 중 Ctrl+C로 중단할 수 있다. 중단하거나 실패하면 원인을 해결한 뒤 `run`으로 새 세션을 시작한다. 정상 종료하면 `local/work/results/<세션 ID>/` 아래에 `comparison.json`, `comparison.csv`, `summary.md`와 정책별 요청·라우팅·상태 집계가 저장된다. 환경변수 `BYSTANDER_NPU_CONFIG`, `BYSTANDER_NPU_INPUTS`, `BYSTANDER_NPU_WORKDIR`로 경로를 별도 지정할 수 있다.
 
 합성 데이터는 `tools/prepare_trace.py make-offline-fixture`로 별도 폴더에 만들어 검증할 수 있다. 합성으로 표시된 입력은 실장비 시험 단계에서 거부한다. 이 CLI는 원 시험의 라우터·계측·판정 로직을 사용하지만 시험원 확인 화면과 외부 제출 기능을 제공하지 않는다.
 
