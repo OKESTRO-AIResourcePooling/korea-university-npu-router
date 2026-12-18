@@ -216,7 +216,7 @@ python -m venv .venv
 | 전체 처리 시간 | 363.336 s | 305.185 s | 16.00% 감소 |
 | 작업 처리량 | 0.660546 req/s | 0.786408 req/s | **19.054% 개선** |
 
-![RR과 BYSTANDER의 평균 및 P95 지연, 전체 처리 시간, 처리량](assets/item6-metrics.svg)
+<img src="assets/item6-metrics.svg" alt="RR과 BYSTANDER의 평균 및 P95 지연, 전체 처리 시간, 처리량" width="67%">
 
 ### 계산식과 해석
 
