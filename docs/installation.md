@@ -18,7 +18,10 @@ python -m venv .venv
 ## 2. 실장비 실행 준비
 
 1. 별도 제공받은 Rebellions ATOM Plus/vLLM-RBLN 백엔드 2개를 준비한다. 동일 Qwen3-4B 모델 ID, JSON 상태 API와 Prometheus 메트릭, SSE 사용량 필드를 확인한다. 이 구현은 항목 6 기준의 논리 KV 블록 수와 override 설정을 사전 확인한다.
-2. `examples/router.example.json`과 `examples/models.example.json`을 각각 `local/config/router.private.json`, `local/config/models.private.json`으로 복사한다. 예시의 백엔드 주소·모델 ID를 승인된 환경의 값으로 바꾼다. 예측기 맵에는 각 NPU용 학습된 가중치와 토크나이저가 함께 있는 **로컬 디렉터리의 절대 경로**를 넣는다.
+2. 저장소의 `config/` 폴더에서 아래 두 JSON 파일을 실행 전에 직접 수정한다. 기본 경로에서는 파일 복사나 이름 변경이 필요 없다.
+   - `config/router.json`: `backends[].base_url`과 `model_id`를 승인된 NPU 환경의 값으로 바꾼다. 라우터가 여기서 백엔드 주소와 추론 모델 ID, 모니터링·라우팅 설정을 읽는다.
+   - `config/models.json`: `NPU1`, `NPU2`를 각각 해당 백엔드의 지연시간 예측기 디렉터리에 연결한다. 값은 **라우터가 실행되는 PC**에서 학습된 가중치와 토크나이저를 함께 읽을 수 있는 로컬 절대 경로다. 키는 `router.json`의 백엔드 이름과 일치해야 한다. 이 파일은 NPU가 서비스하는 Qwen3-4B 모델 설정이 아니다.
+   - 공개 저장소에는 예시값만 유지한다. 두 파일은 Git 추적 대상이므로 실제 주소나 로컬 경로를 넣은 변경사항은 커밋하지 않는다. 실측 설정을 지속해서 쓸 때는 레포 밖의 별도 폴더에 동일한 이름의 두 파일을 두고, `BYSTANDER_NPU_CONFIG`에 그 **폴더**를 지정한다. 토큰은 공개 설정에 넣지 않는다.
 3. 권한을 확인한 시험 입력 `requests.jsonl`, `arrival_trace.jsonl`을 `local/inputs/`에 준비한다. 요청 행은 `sample_id`, `messages`, `max_tokens`를, 도착 행은 동일 ID, 0부터 시작하는 `index`, 초 단위 `offset_s`를 포함한다. 20건씩 묶은 그룹마다 128토큰 상한 16건과 1,024토큰 상한 4건이 필요하다. 원 실측을 재현하려면 같은 원본 입력이 필요하다.
 4. 아래 검증 도구로 입력 해시를 생성한다. 비공개 입력의 동일성 점검이며, 데이터 출처나 복제 권한을 증명하지 않는다.
 

@@ -638,7 +638,7 @@ def create_app(runtime):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path(__file__).with_name("router_config.json"))
+    parser.add_argument("--config", type=Path, default=Path(__file__).resolve().parents[2] / "config" / "router.json")
     parser.add_argument("--device-model-map", type=Path,
                         help="JSON object mapping each configured backend name to its scalar model directory")
     parser.add_argument("--output-dir", type=Path, required=True)

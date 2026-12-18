@@ -17,7 +17,7 @@ from router_live import Policy, Runtime, create_app, fisher_jenks_split, validat
 
 
 def config():
-    return json.loads((ROOT / "examples/router.example.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "config/router.json").read_text(encoding="utf-8"))
 
 
 class Policies(unittest.TestCase):
@@ -125,7 +125,7 @@ class Protocol(unittest.TestCase):
             inputs,cfg,work=(root/n for n in ("inputs","config","work"))
             cfg.mkdir()
             for name in ("router","models"):
-                shutil.copyfile(ROOT/f"examples/{name}.example.json", cfg/f"{name}.private.json")
+                shutil.copyfile(ROOT/f"config/{name}.json", cfg/f"{name}.json")
             env=dict(os.environ,BYSTANDER_NPU_CONFIG=str(cfg),BYSTANDER_NPU_INPUTS=str(inputs),
                      BYSTANDER_NPU_WORKDIR=str(work),PYTHONUTF8="1")
             def cli(*args):
@@ -133,6 +133,10 @@ class Protocol(unittest.TestCase):
                                       encoding="utf-8",capture_output=True,timeout=12)
             prepared=cli("tools/prepare_trace.py","make-offline-fixture","--dir",str(inputs))
             self.assertEqual(prepared.returncode,0,prepared.stdout+prepared.stderr)
+            validated=cli("item6.py","validate")
+            self.assertEqual(validated.returncode,0,validated.stdout+validated.stderr)
+            self.assertIn("INPUT_AND_SETTINGS_OK=240",validated.stdout)
+            env.pop("BYSTANDER_NPU_CONFIG")
             validated=cli("item6.py","validate")
             self.assertEqual(validated.returncode,0,validated.stdout+validated.stderr)
             self.assertIn("INPUT_AND_SETTINGS_OK=240",validated.stdout)

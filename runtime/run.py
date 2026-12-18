@@ -6,7 +6,9 @@ from pathlib import Path
 import httpx
 
 HOST = Path(__file__).resolve().parent
-CONFIG = Path(os.environ.get("BYSTANDER_NPU_CONFIG", str(HOST.parent / "local" / "config"))).expanduser().resolve()
+CONFIG = Path(os.environ.get("BYSTANDER_NPU_CONFIG", str(HOST.parent / "config"))).expanduser().resolve()
+ROUTER_CONFIG = CONFIG / "router.json"
+MODELS_CONFIG = CONFIG / "models.json"
 INPUTS = Path(os.environ.get("BYSTANDER_NPU_INPUTS", str(HOST.parent / "local" / "inputs"))).expanduser().resolve()
 FROZEN = HOST / "frozen"
 PORT = 18769
@@ -46,8 +48,8 @@ def info(message):
 
 
 def load_item6_trace():
-    cfg = read(CONFIG/"router.private.json")
-    model_map = read(CONFIG/"models.private.json")
+    cfg = read(ROUTER_CONFIG)
+    model_map = read(MODELS_CONFIG)
     manifest = read(INPUTS/"trace-checksums.json")
     if manifest.get("input_kind") not in {"offline_fixture", "operator_supplied"}:
         raise RuntimeError("invalid_trace_input_kind")

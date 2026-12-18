@@ -43,8 +43,8 @@ def profile():
                 'run.py':original.sha(ROOT/'runtime'/'run.py'),
                 'features.py':original.sha(original.FROZEN/'features.py'),
                 'adapter':original.sha(Path(__file__)),
-                'private router config':original.sha(original.CONFIG/'router.private.json'),
-                'private predictor mapping':original.sha(original.CONFIG/'models.private.json')}
+                'private router config':original.sha(original.ROUTER_CONFIG),
+                'private predictor mapping':original.sha(original.MODELS_CONFIG)}
     need(set(models)=={b["name"] for b in cfg["backends"]},'predictor_mapping_mismatch')
     return cfg,models,trace,identities
 
@@ -145,8 +145,8 @@ async def measure(method):
             environment['ORCHESTRO_LIVE_DISPATCH']=str(dest/'dispatch_live.jsonl')
             with (dest/'router_console.log').open('w',encoding='utf-8') as log:
                 router=subprocess.Popen([sys.executable,str(original.FROZEN/'router_live.py'),
-                    '--config',str(original.CONFIG/'router.private.json'),
-                    '--device-model-map',str(original.CONFIG/'models.private.json'),
+                    '--config',str(original.ROUTER_CONFIG),
+                    '--device-model-map',str(original.MODELS_CONFIG),
                     '--output-dir',str(dest),'--port',str(original.PORT),'--seed','2057'],
                     cwd=original.FROZEN,env=environment,stdout=log,stderr=subprocess.STDOUT)
                 await original.wait_router(client,router,stop)
