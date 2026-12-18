@@ -1,0 +1,3 @@
+policy,completed,total_requests,elapsed_s,e2e_mean_ms,e2e_p95_ms,req_s
+RR,240,240,363.335512,39053.262,114953.616,0.660546498
+BYSTANDER,240,240,305.185141,31512.564,87073.322,0.786407881
